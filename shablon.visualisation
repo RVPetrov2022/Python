@@ -1,0 +1,453 @@
+#   WebUI data visualisation rules
+#
+#   #Rule: DB_VALUE Table_N X Y где DB_VALUE - отображаемый параметр, N - номер группы таблицы, X - таблицы в группе, Y - номер строки в таблице
+#
+#   #Compare: Highlight_Color::Math_formula
+#       Example : DB_VALUE orange ( TE1 > 5 and TE1 < ( TE2 / 10 ) )
+#       Colors :  red blue grey orange green pink
+#   !!! Warning : Use space beetwen every operands in "Сompare" expression
+#
+Col_names: Погода;Городской ввод;Теплосеть график[grow 4][plugin Chart_0]
+Col_names: Отопление СО1 температура;Отопление СО1 давление;Отопление СО1 насосы;Отопление СО1 график[grow 4][plugin Chart_1]
+#Col_names: Отопление СО ДОУ зона температура;Отопление СО ДОУ зона давление;Отопление СО ДОУ зона насосы;Отопление СО ДОУ зона график[grow 4][plugin Chart_2]     #section_2_col_names
+#Col_names: Отопление СВ температура;Отопление СВ зона давление;Отопление СВ насосы;Отопление СВ график[grow 4][plugin Chart_3]                                    #section_3_col_names
+Col_names: ГВС 1 зона температура;ГВС 1 зона давление;ГВС 1 зона насосы;ГВС 1 зона график[grow 4][plugin Chart_4]
+#Col_names: ГВС 2 зона температура;ГВС 2 зона давление;ГВС 2 зона насосы;ГВС 2 зона график[grow 4][plugin Chart_5]                                                 #section_5_col_names
+Col_names: Помещение ИТП;Электропитание;ПНО;ПВС;ИТП график[grow 4][plugin Chart_6]
+#Col_names: Дренажный приямок 1;Дренажный приямок 2;Дренажный приямок 3;[grow 4][plugin Chart_7]                                                                   #section_7_col_names
+Col_names: Давление СО1 график[grow 4][plugin Chart_8]
+Col_names: Давление СВ график[grow 4][plugin Chart_9]
+Col_names: Давление ГВС1 график[grow 4][plugin Chart_10]
+Col_names: Давление ГВС2 график[grow 4][plugin Chart_11]
+################################################################################
+#                
+################################################################################
+# Городской ввод и погодные условия (температура)   section_0_block_0
+#Rule: tNV 0 0 0                                                                                     # Температура наружного воздуха
+#Compare: tNV = blue ( tNV < 0 )
+#Rule: pod_RSO 0 0 2		                                                                            # Подача по графику РСО
+#Rule: obr_RSO 0 0 3		                                                                            # Обратка по графику РСО
+
+# section_0_block_1
+# #Rule: datetime 0 1 0
+#Rule: tTSp 0 1 0		                                                                            # Температура ввод теплосеть
+#Rule: tTSo 0 1 1		                                                                            # Температура обратка теплосеть
+#Compare: tTSo = red ( tTSo > obr_RSO + 3 );green ( tTSo <= obr_RSO + 3 )
+#Rule: tHWg 0 1 2		                                                                            # Температура ввод ХВС
+#Rule: pTSp 0 1 3		                                                                            # Давление ввод теплосеть
+#Rule: pTSo 0 1 4		                                                                            # Давление обратка теплосеть
+#Rule: pHWg 0 1 5		                                                                            # Давление ввод ХВС
+# section_0_block_2
+#Rule: tODPYp 0 2 0
+#Rule: tODPYo 0 2 1
+#Rule: pODPYp 0 2 3
+#Rule: pODPYo 0 2 4
+#Rule: gODPYp 0 2 6
+#Rule: gODPYo 0 2 7
+
+
+Plugin: Chart_0 Chart rows=tNV[Наружная_температура],tTSp[t°С_Подача],tTSo[t°С_Обратка];interval=1440;step=5;height=268px;colors=green,red,blue
+
+################################################################################
+####                    ОТОПЛЕНИЕ СО1     
+################################################################################
+# # # # #ОТОПЛЕНИЕ СО1 (температура)   section_1_block_0
+#Rule: tOS1u 1 0 0		                                                                                                # Температура уставка отопление
+#Rule: tOS1p 1 0 1		                                                                                                # Температура подача отопление
+#Compare: tOS1p = blue ( tOS1p < tOS1u - 1 );green ( tOS1p >= tOS1u - 1 and tOS1p <= tOS1u + 1 );orange ( tOS1p > tOS1u + 1 )
+#Rule: tOS1o 1 0 2		                                                                                                # Температура обратка отопление
+#Rule: tOS1TSo 1 0 3		                                                                                                # Температура после теплообменника отопление
+#Rule: OS1kzr 1 0 4                                                                                                              # Режим КЗР отопление
+#Compare: OS1kzr = gray ( OS1kzr == 0 );orange ( OS1kzr == 1 );green ( OS1kzr == 2 );red ( OS1kzr == 3 )
+#Rule: OS1kzrstat 1 0 5                                                                                                          # КЗР_СО1_статус
+#Compare: OS1kzrstat = gray ( OS1kzrstat == 0 );pink ( OS1kzrstat == 1 );blue ( OS1kzrstat == 2 );black ( OS1kzrstat == 3 );red ( OS1kzrstat == 4 )
+# # # # #ОТОПЛЕНИЕ СО1 (давление) section_1_block_2 
+#Rule: pOS1pp 1 1 0                                                                                  # Давление подпитка отопление
+#Rule: pOS1p 1 1 1		                                                                            # Давление подача отопление
+#Rule: pOS1o 1 1 2		                                                                            # Давление обратка отопление
+#Rule: rpdOS1N1 1 1 3		                                                                        # РПД насосы отопление
+#Compare: rpdOS1N1 = green ( rpdOS1N1 == 1 );gray ( rpdOS1N1 == 0 );red ( rpdOS1N1 == 0 and rpdOS1N2 == 0 )
+#Rule: rpdOS1N2 1 1 4		                                                                        # РПД насосы отопление
+#Compare: rpdOS1N2 = green ( rpdOS1N2 == 1 );gray ( rpdOS1N2 == 0 );red ( rpdOS1N1 == 0 and rpdOS1N2 == 0 )
+#Rule: rshOS1 1 1 5		                                                                            # РСХ насосы отопление
+#Compare: rshOS1 = green ( rshOS1 == 1 );red ( rshOS1 == 0 )		                                    # норма/авария
+# # # # #Отопление СО1 (насосы) section_1_block_2
+#Rule: OS1pumps 1 2 0                                                                                 # Состояние_группы_насосов
+#Compare: OS1pumps = gray ( OS1pumps == 0 );orange ( OS1pumps == 1 );green ( OS1pumps == 2 );red ( OS1pumps == 3 )
+#Rule: OS1N1mod 1 2 1                                                                                # Режим насос 1
+#Compare: OS1N1mod = green ( OS1N1mod == 1 );orange ( OS1N1mod == 0 )		                            # авто/ручной
+#Rule: OS1N1stat 1 2 2	                                                                            # Работа насос 1
+#Compare: OS1N1stat = gray ( OS1N1stat == 0);black ( OS1N1stat == 1 );green ( OS1N1stat == 2 );red ( OS1N1stat == 3 );pink ( OS1N1stat == 4 );orange ( OS1N1stat == 5);black ( OS1N1stat == 6 );black ( OS1N1stat == 7 );blue ( OS1N1stat == 8 )    # статус насоса
+#Rule: OS1N1wt 1 2 3                                                                                 # время работы  
+###########################
+#Rule: OS1N2mod 1 2 4                                                                                # Режим насос 2
+#Compare: OS1N2mod = green ( OS1N2mod == 1 );orange ( OS1N2mod == 0 )
+#Rule: OS1N2stat 1 2 5	                                                                            # Работа насос 2
+#Compare: OS1N2stat = gray ( OS1N2stat == 0);black ( OS1N2stat == 1 );green ( OS1N2stat == 2 );red ( OS1N2stat == 3 );pink ( OS1N2stat == 4 );orange ( OS1N2stat == 5);black ( OS1N2stat == 6 );black ( OS1N2stat == 7 );blue ( OS1N2stat == 8 )    # статус насоса
+#Rule: OS1N2wt 1 2 6  
+
+Plugin: Chart_1 Chart rows=tOS1u[t°С_Уставка],tOS1p[t°С_Подача],tOS1o[t°С_Обратка];interval=1440;step=5;height=174px;colors=gray,red,blue
+
+################################################################################
+####                    ОТОПЛЕНИЕ СО2  
+################################################################################
+# # # # #ОТОПЛЕНИЕ СО2 (температура) section_2_block_0
+#Rule: tOS2u 2 0 0		                                                                                # Температура уставка отопление
+#Rule: tOS2p 2 0 1		                                                                                # Температура подача отопление
+#Compare: tOS2p = blue ( tOS2p < tOS2u - 1 );green ( tOS2p >= tOS2u - 1 and tOS2p <= tOS2u + 1 );orange ( tOS2p > tOS2u + 1 )
+#Rule: tOS2o 2 0 2		                                                                                # Температура обратка отопление
+#Rule: tOS2TSo 2 0 3		                                                                            # Температура после теплообменника отопление
+#Rule: OS2kzr 2 0 4                                                                                    # Режим КЗР отопление
+#Compare: OS2kzr = gray ( OS2kzr == 0 );orange ( OS2kzr == 1 );green ( OS2kzr == 2 );red ( OS2kzr == 3 )
+#Rule: OS2kzrstat 2 0 5
+#Compare: OS2kzrstat = gray ( OS2kzrstat == 0 );pink ( OS2kzrstat == 1 );blue ( OS2kzrstat == 2 );black ( OS2kzrstat == 3 );red ( OS2kzrstat == 4 )
+# # # # #ОТОПЛЕНИЕ СО2 (давление) section_2_block_1
+#Rule: pOS2P 2 1 0                                                                                      # Давление подпитка отопление
+#Rule: pOS2p 2 1 1		                                                                                # Давление подача отопление
+#Rule: pOS2o 2 1 2		                                                                                # Давление обратка отопление
+#Rule: rpdOS2N1 2 1 3  																				# РПД_CO2_Насос1
+#Compare: rpdOS2N1 = green ( rpdOS2N1 == 1 );gray ( rpdOS2N1 == 0 );red ( rpdOS2N1 == 0 and rpdOS2N2 == 0 )
+#Rule: rpdOS2N2 2 1 4  										                                        # РПД_CO2_Насос2
+#Compare: rpdOS2N2 = green ( rpdOS2N2 == 1 );gray ( rpdOS2N2 == 0 );red ( rpdOS2N1 == 0 and rpdOS2N2 == 0 )
+#Rule: rshOS2 2 1 5		                                                                            # РСХ насосы отопление
+#Compare: rshOS2 = green ( rshOS2 == 1 );red ( rshOS2 == 0 )		                                    # норма/авария
+# # # # #Отопление СО2 (насосы) section_2_block_2
+#Rule: OS2pumps 2 2 0                                                                                   # Состояние_группы_насосов                      
+#Compare: OS2pumps = gray ( OS2pumps == 0 );orange ( OS2pumps == 1 );green ( OS2pumps == 2 );red ( OS2pumps == 3 ) 
+#Rule: OS2N1mod 2 2 1                                                                                      # Режим насос 1
+#Compare: OS2N1mod = green ( OS2N1mod == 1 );red ( OS2N1mod == 0 )		                                    # авто/ручной
+#Rule: OS2N1stat 2 2 2	                                                                                    # Работа насос 1
+#Compare: OS2N1stat = gray ( OS2N1stat == 0);black ( OS2N1stat == 1 );green ( OS2N1stat == 2 );red ( OS2N1stat == 3 );pink ( OS2N1stat == 4 );orange ( OS2N1stat == 5);black ( OS2N1stat == 6 );black ( OS2N1stat == 7 );blue ( OS2N1stat == 8 )    # статус насоса
+#Rule: OS2N1wt 2 2 3  
+###########################
+#Rule: OS2N2mod 2 2 4                                                                                      # Режим насос 2
+#Compare: OS2N2mod = green ( OS2N2mod == 1 );red ( OS2N2mod == 0 )
+#Rule: OS2N2stat 2 2 5	                                                                                    # Работа насос 
+#Compare: OS2N2stat = gray ( OS2N2stat == 0);black ( OS2N2stat == 1 );green ( OS2N2stat == 2 );red ( OS2N2stat == 3 );pink ( OS2N2stat == 4 );orange ( OS2N2stat == 5);black ( OS2N2stat == 6 );black ( OS2N2stat == 7 );blue ( OS2N2stat == 8 )     # статус насоса
+#Rule: OS2N2wt 2 2 6 																			            # Наработка насоса 2
+
+#Plugin: Chart_2 Chart rows=tOS2u[t°С_Уставка],tOS2p[t°С_Подача],tOS2o[t°С_Обратка];interval=1440;step=5;height=174px;colors=gray,red,blue
+
+################################################################################
+####                    ОТОПЛЕНИЕ СО3  SECTION_3
+################################################################################
+# # # # #ОТОПЛЕНИЕ СО3 (температура) section_3_block_0
+#Rule: tOS3u 3 0 0		                                                                                # Температура уставка отопление
+#Rule: tOS3p 3 0 1		                                                                                # Температура подача отопление
+#Compare: tOS3p = blue ( tOS3p < tOS3u - 1 );green ( tOS3p >= tOS3u - 1 and tOS3p <= tOS3u + 1 );orange ( tOS3p > tOS3u + 1 )
+#Rule: tOS3o 3 0 2		                                                                                # Температура обратка отопление
+#Rule: tOS3TSo 3 0 3		                                                                            # Температура после теплообменника отопление
+#Rule: OS3kzr 3 0 4                                                                                    # Режим КЗР отопление
+#Compare: OS3kzr = gray ( OS3kzr == 0 );orange ( OS3kzr == 1 );green ( OS3kzr == 2 );red ( OS3kzr == 3 )
+#Rule: OS3kzrstat 3 0 5
+#Compare: OS3kzrstat = gray ( OS3kzrstat == 0 );pink ( OS3kzrstat == 1 );blue ( OS3kzrstat == 2 );black ( OS3kzrstat == 3 );red ( OS3kzrstat == 4 )
+# # # # #ОТОПЛЕНИЕ СО3 (давление) section_3_block_1
+#Rule: pOS3pp 3 1 0                                                                                      # Давление подпитка отопление
+#Rule: pOS3p 3 1 1		                                                                                # Давление подача отопление
+#Rule: pOS3o 3 1 2		                                                                                # Давление обратка отопление
+#Rule: rpdOS3N1 3 1 3  															# РПД_CO3_Насос1
+#Compare: rpdOS3N1 = green ( rpdOS3N1 == 1 );gray ( rpdOS3N1 == 0 );red ( rpdOS3N1 == 0 and rpdOS3N2 == 0 )
+#Rule: rpdOS3N2 3 1 4  										                                        # РПД_CO3_Насос2
+#Compare: rpdOS3N2 = green ( rpdOS3N2 == 1 );gray ( rpdOS3N2 == 0 );red ( rpdOS3N1 == 0 and rpdOS3N2 == 0 )
+#Rule: rshOS3 3 1 5		                                                                            # РСХ насосы отопление
+#Compare: rshOS3 = green ( rshOS3 == 1 );red ( rshOS3 == 0 )		                                    # норма/авария
+# # # # #Отопление СО2 (насосы) section_3_block_2
+#Rule: OS3pumps 3 2 0                                                                                   # Состояние_группы_насосов                      
+#Compare: OS3pumps = gray ( OS3pumps == 0 );orange ( OS3pumps == 1 );green ( OS3pumps == 2 );red ( OS3pumps == 3 ) 
+#Rule: OS3N1mod 3 2 1                                                                                      # Режим насос 1
+#Compare: OS3N1mod = green ( OS3N1mod == 1 );red ( OS3N1mod == 0 )		                                    # авто/ручной
+#Rule: OS3N1stat 3 2 2	                                                                                    # Работа насос 1
+#Compare: OS3N1stat = gray ( OS3N1stat == 0);black ( OS3N1stat == 1 );green ( OS3N1stat == 2 );red ( OS3N1stat == 3 );pink ( OS3N1stat == 4 );orange ( OS3N1stat == 5);black ( OS3N1stat == 6 );black ( OS3N1stat == 7 );blue ( OS3N1stat == 8 )    # статус насоса
+#Rule: OS3N1wt 3 2 3  
+###########################
+#Rule: OS3N2mod 3 2 4                                                                                      # Режим насос 2
+#Compare: OS3N2mod = green ( OS3N2mod == 1 );red ( OS3N2mod == 0 )
+#Rule: OS3N2stat 3 2 5	                                                                                    # Работа насос 
+#Compare: OS3N2stat = gray ( OS3N2stat == 0);black ( OS3N2stat == 1 );green ( OS3N2stat == 2 );red ( OS3N2stat == 3 );pink ( OS3N2stat == 4 );orange ( OS3N2stat == 5);black ( OS3N2stat == 6 );black ( OS3N2stat == 7 );blue ( OS3N2stat == 8 )     # статус насоса
+#Rule: OS3N2wt 3 2 6 																			            # Наработка насоса 2
+
+#Plugin: Chart_3 Chart rows=tOS3u[t°С_Уставка],tOS3p[t°С_Подача],tOS3o[t°С_Обратка];interval=1440;step=5;height=174px;colors=gray,red,blue
+
+################################################################################
+##############                      ГВС 1  
+#################################################################################
+# # # # #ГВС1 (температура) section_4_block_0
+#Rule: tGWS1u 4 0 0		                                                                                               # Температура уставки ГВС1
+#Rule: tGWS1p 4 0 1		                                                                                               # Температура подача ГВС1
+#Compare: tGWS1p = blue ( tGWS1p < tGWS1u - 1 );green ( tGWS1p >= tGWS1u - 1 and tGWS1p <= tGWS1u + 1 );orange ( tGWS1p > tGWS1u + 1 )
+#Rule: tGWS1o 4 0 2		                                                                                               # Температура обратка ГВС1
+#Rule: tGWS1HWp 4 0 3
+#Compare: tGWS1o = green ( tGWS1p - tGWS1o < 10);blue ( tGWS1p - tGWS1o >= 10)
+#Rule: GWS1kzr 4 0 4                                                                                                            # Режим КЗР ГВС1
+#Compare: GWS1kzr = gray ( GWS1kzr == 0 );orange ( GWS1kzr == 1 );green ( GWS1kzr == 2 );red ( GWS1kzr == 3 )
+#Rule: GWS1kzrstat 4 0 5 
+#Compare: GWS1kzrstat = gray ( GWS1kzrstat == 0 );pink ( GWS1kzrstat == 1 );blue ( GWS1kzrstat == 2 );black ( GWS1kzrstat == 3 );red ( GWS1kzrstat == 4 )
+# # # # #ГВС1 (давление) section_4_block_1
+#Rule: pGWS1HWp 4 1 0                                                           # Давление подача ХВС1 на ГВС1
+#Rule: pGWS1p 4 1 1		                                                        # Давление подача ГВС1
+#Rule: pGWS1o 4 1 2
+#Rule: rpdGWS1N1 4 1 3		                                                                                                               # РПД насос ГВС1 
+#Compare: rpdGWS1N1 = green ( rpdGWS1N1 == 1 );gray ( rpdGWS1N1 == 0 );red ( rpdGWS1N1 == 0 and rpdGWS1N2 == 0 )                             # Давление обратка ГВС1
+#Rule: rpdGWS1N2 4 1 4		                                                                                                                   # РПД насос ГВС1 
+#Compare: rpdGWS1N2 = green ( rpdGWS1N2 == 1 );gray ( rpdGWS1N2 == 0 );red ( rpdGWS1N1 == 0 and rpdGWS1N2 == 0 )
+#Rule: rshGWS1 4 1 5		                                                                                                                    # РСХ насосы ГВС1
+#Compare: rshGWS1 = green ( rshGWS1 == 1 );red ( rshGWS1 == 0 )		                                                                                                                       # норма/авария
+# # # # #ГВС1 (насосы) section_4_block_2
+#Rule: GWS1pumps 4 2 0                                                                                # Режим насос 1 и 2
+#Compare: GWS1pumps = gray ( GWS1pumps == 0 );orange ( GWS1pumps == 1 );green ( GWS1pumps == 2 );red ( GWS1pumps == 3 )
+#Rule: GWS1N1mod 4 2 1                                                                                # Режим насос 1
+#Compare: GWS1N1mod = green ( GWS1N1mod == 1 );red ( GWS1N1mod == 0 )		                            # авто/ручной
+#Rule: GWS1N1stat 4 2 2	                                                                            # Работа насос 1
+#Compare: GWS1N1stat = gray ( GWS1N1stat == 0 );black ( GWS1N1stat == 1 );green ( GWS1N1stat == 2 );red ( GWS1N1stat == 3 );pink ( GWS1N1stat == 4 );orange ( GWS1N1stat == 5);black ( GWS1N1stat == 6 );black ( GWS1N1stat == 7 );blue ( GWS1N1stat == 8 )    # статус насоса
+#Rule: GWS1N1wt 4 2 3                                                                               # время работы  
+###########################
+#Rule: GWS1N2mod 4 2 4                                                                                # Режим насос 2
+#Compare: GWS1N2mod = green ( GWS1N2mod == 1 );red ( GWS1N2mod == 0 )		                            # авто/ручной
+#Rule: GWS1N2stat 4 2 5	                                                                            # Работа насос 2
+#Compare: GWS1N2stat = gray ( GWS1N2stat == 0 );black ( GWS1N2stat == 1 );green ( GWS1N2stat == 2 );red ( GWS1N2stat == 3 );pink ( GWS1N2stat == 4 );orange ( GWS1N2stat == 5);black ( GWS1N2stat == 6 );black ( GWS1N2stat == 7 );blue ( GWS1N2stat == 8 )    # статус насоса
+#Rule: GWS1N2wt 4 2 6   
+   
+Plugin: Chart_4 Chart rows=tGWS1u[t°С_Уставка],tGWS1p[t°С_Подача],tGWS1o[t°С_Обратка];interval=1440;step=5;height=174px;colors=gray,red,blue
+
+# ################################################################################
+##################         ГВС2  
+# ################################################################################
+# # # # #ГВС2 (температура) section_5_block_0
+#Rule: tGWS2u 5 0 0		                                                                            # Температура уставки ГВС2
+#Rule: tGWS2p 5 0 1		                                                                            # Температура подача ГВС2
+#Compare: tGWS2p = blue ( tGWS2p < tGWS2u - 1 );green ( tGWS2p >= tGWS2u - 1 and tGWS2p <= tGWS2u + 1 );orange ( tGWS2p > tGWS2u + 1 )
+#Rule: tGWS2o 5 0 2		                                                                            # Температура обратка ГВС2
+#Rule: tGWS2HWp 5 0 3
+#Compare: tGWS2o = green ( tGWS2p - tGWS2o < 10);blue ( tGWS2p - tGWS2o >= 10)
+#Rule: GWS2kzr 5 0 4                                                                                 # Режим КЗР ГВС2
+#Compare: GWS2kzr = gray ( GWS2kzr == 0 );orange ( GWS2kzr == 1 );green ( GWS2kzr == 2 );red ( GWS2kzr == 3 )
+#Rule: GWS2kzrstat 5 0 5
+#Compare: GWS2kzrstat = gray ( GWS2kzrstat == 0 );pink ( GWS2kzrstat == 1 );blue ( GWS2kzrstat == 2 );black ( GWS2kzrstat == 3 );red ( GWS2kzrstat == 4 )
+# # # # #ГВС2 (давление) section_5_block_1
+#Rule: pGWS2HWp 5 1 0                                                                                # Давление подача ХВС2 на ГВС2
+#Rule: pGWS2p 5 1 1		                                                                            # Давление подача ГВС2
+#Rule: pGWS2o 5 1 2
+#Rule: rpdGWS2N1 5 1 3   																			# РПД_ГВС2_Насос1
+#Compare: rpdGWS2N1 = green ( rpdGWS2N1 == 1 );gray ( rpdGWS2N1 == 0 );red ( rpdGWS2N1 == 0 and rpdGWS2N2 == 0 )	
+#Rule: rpdGWS2N2 5 1 4  																				# РПД_ГВС2_Насос2
+#Compare: rpdGWS2N2 = green ( rpdGWS2N2 == 1 );gray ( rpdGWS2N2 == 0 );red ( rpdGWS2N1 == 0 and rpdGWS2N2 == 0 )	  
+#Rule: rshGWS2 5 1 5	                                                                            # РПД насосы ГВС2 
+#Compare: rshGWS2 = green ( rshGWS2 == 1 );red ( rshGWS2 == 0 )		                                # норма/авария
+# # # # #ГВС2 (насосы) section_5_block_2
+#Rule: GWS2pumps 5 2 0                                                                                # Режим насос 1 и 2
+#Rule: GWS2N1mod 5 2 1                                                                                # Режим насос 1#Compare: GWS2N1mod = green ( GWS2N1mod == 1 );red ( GWS2N1mod == 0 )		                         # авто/ручной
+#Compare: GWS2N1mod = green ( GWS2N1mod == 1 );red ( GWS2N1mod == 0 )
+#Rule: GWS2N1stat 5 2 2	                                                                             # Работа насос 1
+#Compare: GWS2N1stat = gray ( GWS2N1stat == 0 );black ( GWS2N1stat == 1 );green ( GWS2N1stat == 2 );red ( GWS2N1stat == 3 );pink ( GWS2N1stat == 4 );orange ( GWS2N1stat == 5);black ( GWS2N1stat == 6 );black ( GWS2N1stat == 7 );blue ( GWS2N1stat == 8 )    # статус насоса
+#Rule: GWS2N1wt 5 2 3  	
+###########################
+#Rule: GWS2N2mod 5 2 4                                                                         # Режим насос 2
+#Compare: GWS2N2mod = green ( GWS2N2mod == 1 );red ( GWS2N2mod == 0 )
+#Rule: GWS2N2stat 5 2 5	                                                                             # Работа насос 2
+#Compare: GWS2N2stat = gray ( GWS2N2stat == 0 );black ( GWS2N2stat == 1 );green ( GWS2N2stat == 2 );red ( GWS2N2stat == 3 );pink ( GWS2N2stat == 4 );orange ( GWS2N2stat == 5);black ( GWS2N2stat == 6 );black ( GWS2N2stat == 7 );blue ( GWS2N2stat == 8 )    # статус насоса
+#Rule: GWS2N2wt 5 2 6 																	   # Наработка насоса 2
+
+#Plugin: Chart_5 Chart rows=tGWS2u[t°С_Уставка],tGWS2p[t°С_Подача],tGWS2o[t°С_Обратка];interval=1440;step=5;height=174px;colors=gray,red,blue
+
+
+##################################################################################################################
+#  ИТП 1 (AHU)    
+##################################################################################################################																	     	
+# section_6_block_0
+#Rule: tAHU 6 0 0																				# Температура_ИТП 0 °С
+#Rule: hAHU 6 0 1 																				#Влажность_ИТП 0 %
+#Compare: hAHU = red ( hAHU > 65 );green ( hAHU < 65 )
+###########################
+#Rule: almDr1 6 0 2
+#Compare: almDr1 = red ( almDr1 == 0 );green ( almDr1 == 1 )
+#Rule: almPr1 6 0 3
+#Compare: almPr1 = green ( almPr1 == 0 );gray ( almPr1 == 1 );red ( almPr1 == 2 );red ( almPr1 == 3 )
+#Rule: almFldg1 6 0 4
+#Compare: almFldg1 = red ( almFldg1 == 0 );green ( almFldg1 == 1 )
+#Rule: almDr2 6 0 5
+#Compare: almDr2 = red ( almDr2 == 0 );green ( almDr2 == 1 )
+#Rule: almPr2 6 0 6
+#Compare: almPr2 = green ( almPr2 == 0 );gray ( almPr2 == 1 );red ( almPr2 == 2 );red ( almPr2 == 3 )
+#Rule: almFldg2 6 0 7
+#Compare: almFldg2 = red ( almFldg2 == 0 );green ( almFldg2 == 1 )
+##################################################################################################################
+#Вентиляция
+##################################################################################################################
+#Rule: AHUvv12stat 6 0 8													 #ВВ_1_и_2_режим 
+#Compare: AHUvv12stat = green ( AHUvv12stat == 2 );red ( AHUvv12stat == 0 ) ;orange ( AHUvv12stat == 3 )
+#Rule: AHUvp12stat 6 0 9													 #ВП_1_и_2_режим 
+#Compare: AHUvp12stat = green ( AHUvp12stat == 2 );red ( AHUvp12stat == 0 ) ;orange ( AHUvp12stat == 3 )
+#Rule: AHUvvstat 6 0 10													  #ВВ_статус
+#Compare: AHUvvstat = gray ( AHUvvstat == 0 );black ( AHUvvstat == 1 );green ( AHUvvstat == 2 );red ( AHUvvstat == 3 );pink ( AHUvvstat == 4 );orange ( AHUvvstat == 5);black ( AHUvvstat == 6 );black ( AHUvvstat == 7 );blue ( PNO1N1stat == 8 )
+#Rule: AHUvpstat 6 0 11													 #ПВ_статус
+#Compare: AHUvpstat = gray ( AHUvpstat == 0 );black ( AHUvpstat == 1 );green ( AHUvpstat == 2 );red ( AHUvpstat == 3 );pink ( AHUvpstat == 4 );orange ( AHUvpstat == 5);black ( AHUvpstat == 6 );black ( AHUvpstat == 7 );blue ( PNO1N1stat == 8 )
+#############################################################################
+# Электропитание section_6_block_1
+#############################################################################
+#Rule: eVA 6 1 0 	 															#Электропитание_ША
+#Compare: eVA = red ( eVA == 1 );green ( eVA == 0 )
+#Rule: eVV1 6 1 1	 															#Электропитание_Ввод_1
+#Compare: eVV1 = red ( eVV1 == 0 );green ( eVV1 == 1 )
+#Rule: eVV2 6 1 2																#Электропитание_Ввод_2
+#Compare: eVV2 = red ( eVV2 == 0 );green ( eVV2 == 1 )
+#Rule: HWS1alm 6 1 3																#Станция_ХВС1 0
+#Compare: HWS1alm = red ( HWS1alm == 1 );green ( HWS1alm == 0 )
+#Rule: HWS2alm 6 1 4																#Станция_ХВС2 0 
+#Compare: HWS2alm = red ( HWS2alm == 1 );green ( HWS2alm == 0 )
+#############################################################################
+# Электропитание насосы
+#############################################################################
+#Rule: OS1PWMalm 6 1 5															#PWM_Насосы_СО1
+#Compare: OS1PWMalm = red ( OS1PWMalm == 1 );green ( OS1PWMalm == 0 )
+#Rule: OS2PWMalm 6 1 6															#PWM_Насосы_СО2
+#Compare: OS2PWMalm = red ( OS2PWMalm == 1 );green ( OS2PWMalm == 0 )
+#Rule: OS3PWMalm 6 1 7															#PWM_Насосы_СО3
+#Compare: OS3PWMalm = red ( OS3PWMalm == 1 );green ( OS3PWMalm == 0 )
+#Rule: GWS1PWMalm 6 1 8															#PWM_Насосы_ГВС1 
+#Compare: GWS1PWMalm = red ( GWS1PWMalm == 1 );green ( GWS1PWMalm == 0 )
+#Rule: GWS2PWMalm 6 1 9															#PWM_Насосы_ГВС2 0
+#Compare: GWS2PWMalm = red ( GWS2PWMalm == 1 );green ( GWS2PWMalm == 0 )
+###########################################################################
+#Rule: OS1kzrKf 6 1 10											     #КЗР_электропитание СО1
+#Compare: OS1kzrKf = red ( OS1kzrKf == 0 );green ( OS1kzrKf == 1 )
+#Rule: OS2kzrKf 6 1 11												     #КЗР_электропитание СО2
+#Compare: OS2kzrKf = red ( OS2kzrKf == 0 );green ( OS2kzrKf == 1 )
+#Rule: OS3kzrKf 6 1 12												     #КЗР_электропитание СО3
+#Compare: OS3kzrKf = red ( OS3kzrKf == 0 );green ( OS3kzrKf == 1 )
+#Rule: GWS1kzrKf 6 1 13												     #КЗР_электропитание 
+#Compare: GWS1kzrKf = red ( GWS1kzrKf == 0 );green ( GWS1kzrKf == 1 )
+#Rule: GWS2kzrKf 6 1 14												     #КЗР_электропитание 
+#Compare: GWS2kzrKf = red ( GWS2kzrKf == 0 );green ( GWS2kzrKf == 1 )
+#Rule: PNO1kzrKf 6 1 15												     # КЗР_ПНО_электропитание
+#Compare: PNO1kzrKf = red ( PNO1kzrKf == 0 );green ( PNO1kzrKf == 1 )
+#Rule: PVSkzrKf 6 1 16												     # КЗР_ПНВ_электропитание
+#Compare: PVSkzrKf = red ( PVSkzrKf == 0 );green ( PVSkzrKf == 1 )
+##################################################################################
+# # ПНО (насосы) section_6_block_2
+##################################################################################
+#Rule: PNO1pumps 6 2 0 																		     # Состояние_группы_насосов
+#Compare: PNO1pumps = gray ( PNO1pumps == 0 );black ( PNO1pumps == 1 );green ( PNO1pumps == 2 );red ( PNO1pumps == 3 );pink ( PNO1pumps == 4 );orange ( PNO1pumps == 5);black ( PNO1pumps == 6 );black ( PNO1pumps == 7 );blue ( PNO1pumps == 8 )  
+#Rule: PNO1N1mod 6 2 1                                                                                # Режим насос 1
+#Compare: PNO1N1mod = green ( PNO1N1mod == 1 );red ( PNO1N1mod == 0 )		                         # авто/ручной
+#Rule: PNO1N1stat 6 2 2	                                                                             # Работа насос 1
+#Compare: PNO1N1stat = red ( PNO1N1stat == 3 );green ( PNO1N1stat == 2 );gray ( PNO1N1stat == 0 )	
+#Rule: PNO1N1wt 6 2 3
+############################
+#Rule: PNO1N2mod 6 2 4                                                                                # Режим насос 2
+#Compare: PNO1N2mod = green ( PNO1N2mod == 1 );red ( PNO1N2mod == 0 )
+#Rule: PNO1N2stat 6 2 5	                                                                             # Работа насос 2
+#Compare: PNO1N2stat = red ( PNO1N1stat == 3 );green ( PNO1N2stat == 2 );gray ( PNO1N2stat == 0 )	     # пуск/стоп
+#Rule: PNO1N2wt 6 2 6 	
+###########################
+#Rule: PNO1level 6 2 7																	# Уровень_бака
+#Compare: PNO1level = red ( PNO1level == 3 );orange ( PNO1level == 2 );gray ( PNO1level == 1 );green ( PNO1level == 0 )
+#Rule: PNO1kzrstat 6 2 8 
+#Compare: PNO1kzrstat = gray ( PNO1kzrstat == 0 );pink ( PNO1kzrstat == 1 );blue ( PNO1kzrstat == 2 );black ( PNO1kzrstat == 3 );red ( PNO1kzrstat == 4 )
+#Rule: rpdPNO1N1 6 2 9		                                                                                                                                                            # РПД насос ГВС1 
+#Compare: rpdPNO1N1 = green ( rpdPNO1N1 == 1 );gray ( rpdPNO1N1 == 0 );red ( rpdPNO1N1 == 0 and rpdPNO1N2 == 0 )	                                                                            # Давление обратка ГВС1
+#Rule: rpdPNO1N2 6 2 10		                                                                                                                                                             # РПД насос ГВС1 
+#Compare: rpdPNO1N2 = green ( rpdPNO1N2 == 1 );gray ( rpdPNO1N2 == 0 );red ( rpdPNO1N1 == 0 and rpdPNO1N2 == 0 )
+#Rule: rshPNO1 6 2 11		                                                                                                                                                              # РСХ насосы ГВС1
+#Compare: rshPNO1 = green ( rshPNO1 == 1 );red ( rshPNO1 == 0 )
+###########################
+#Rule: PNO1N1Kf 6 2 12										 # ПНО_насос_1_электропитание 0 1:АВАРИЯ!;0:норма
+#Compare: PNO1N1Kf = red ( PNO1N1Kf == 0 );green ( PNO1N1Kf == 1 )
+#Rule: PNO1N2Kf 6 2 13 											# ПНО_насос_2_электропитание 0 1:АВАРИЯ!;0:норма
+#Compare: PNO1N2Kf = red ( PNO1N2Kf == 0 );green ( PNO1N2Kf == 1 )
+##################################################################################
+# # ПВС (насосы) section_6_block_3
+##################################################################################
+#Rule: PVSpumps 6 3 0 																		     # Состояние_группы_насосов
+#Compare: PVSpumps = gray ( PVSpumps == 0 );black ( PVSpumps == 1 );green ( PVSpumps == 2 );red ( PVSpumps == 3 );pink ( PVSpumps == 4 );orange ( PVSpumps == 5);black ( PVSpumps == 6 );black ( PVSpumps == 7 );blue ( PVSpumps == 8 )  
+#Rule: PVSN1mod 6 3 1                                                                                # Режим насос 1
+#Compare: PVSN1mod = green ( PVSN1mod == 1 );red ( PVSN1mod == 0 )		                         # авто/ручной
+#Rule: PVSN1stat 6 3 2	                                                                             # Работа насос 1
+#Compare: PVSN1stat = red ( PVSN1stat == 3 );green ( PVSN1stat == 2 );gray ( PVSN1stat == 0 )	
+#Rule: PVSN1wt 6 3 3
+############################
+#Rule: PVSN2mod 6 3 4                                                                                # Режим насос 2
+#Compare: PVSN2mod = green ( PVSN2mod == 1 );red ( PVSN2mod == 0 )
+#Rule: PVSN2stat 6 3 5	                                                                             # Работа насос 2
+#Compare: PVSN2stat = red ( PVSN1stat == 3 );green ( PVSN2stat == 2 );gray ( PVSN2stat == 0 )	     # пуск/стоп
+#Rule: PVSN2wt 6 3 6 	
+###########################
+#Rule: PVSlevel 6 3 7																	# Уровень_бака
+#Compare: PVSlevel = red ( PVSlevel == 3 );orange ( PVSlevel == 2 );gray ( PVSlevel == 1 );green ( PVSlevel == 0 )
+#Rule: PVSkzrstat 6 3 8 
+#Compare: PVSkzrstat = gray ( PVSkzrstat == 0 );pink ( PVSkzrstat == 1 );blue ( PVSkzrstat == 2 );black ( PVSkzrstat == 3 );red ( PVSkzrstat == 4 )
+#Rule: rpdPVSN1 6 3 9		                                                                                                                                                            # РПД насос ГВС1 
+#Compare: rpdPVSN1 = green ( rpdPVSN1 == 1 );gray ( rpdPVSN1 == 0 );red ( rpdPVSN1 == 0 and rpdPVSN2 == 0 )	                                                                            # Давление обратка ГВС1
+#Rule: rpdPVSN2 6 3 10		                                                                                                                                                             # РПД насос ГВС1 
+#Compare: rpdPVSN2 = green ( rpdPVSN2 == 1 );gray ( rpdPVSN2 == 0 );red ( rpdPVSN1 == 0 and rpdPVSN2 == 0 )
+#Rule: rshPVS 6 3 11		                                                                                                                                                              # РСХ насосы ГВС1
+#Compare: rshPVS = green ( rshPVS == 1 );red ( rshPVS == 0 )
+###########################
+#Rule: PVSN1Kf 6 3 12										 # ПНО_насос_1_электропитание 0 1:АВАРИЯ!;0:норма
+#Compare: PVSN1Kf = red ( PVSN1Kf == 0 );green ( PVSN1Kf == 1 )
+#Rule: PVSN2Kf 6 3 13 											# ПНО_насос_2_электропитание 0 1:АВАРИЯ!;0:норма
+#Compare: PVSN2Kf = red ( PVSN2Kf == 0 );green ( PVSN2Kf == 1 )
+
+################################################################################
+####                Дренажный приямок 
+################################################################################
+# # # # # Дренажный приямок 1  section_7_block_0
+#Rule: DS1u4 6 4 0		                                                                            # Уровень 4
+#Compare: DS1u4 = red ( DS1u4 == 1 )					                                                # уровень 4
+#Rule: DS1u3 6 4 1		                                                                            # Уровень 3
+#Compare: DS1u3 = orange ( DS1u3 == 1 );red ( DS1u4 == 1 )				                            # уровень 3
+#Rule: DS1u2 6 4 2		                                                                            # Уровень 2
+#Compare: DS1u2 = blue ( DS1u2 == 1 );orange ( DS1u3 == 1 );red ( DS1u4 == 1 )                       # Уровень 2
+#Rule: DS1u1 6 4 3		                                                                            # Уровень 1
+#Compare: DS1u1 = gray ( DS1u1 == 1 );blue ( DS1u2 == 1 );orange ( DS1u3 == 1 );red ( DS1u4 == 1 )   # Уровень 1
+#Rule: DS1N1stat 6 4 4		                                                                        # Дренажный насос 1
+#Compare: DS1N1stat = gray ( DS1N1stat == 0 );black ( DS1N1stat == 1 );green ( DS1N1stat == 2 );red ( DS1N1stat == 3 );pink ( DS1N1stat == 4 );orange ( DS1N1stat == 5);black ( DS1N1stat == 6 );black ( DS1N1stat == 7 );blue ( DS1N1stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS1N2stat 6 4 5		                                                                        # Дренажный насос 1
+#Compare: DS1N2stat = gray ( DS1N2stat == 0 );black ( DS1N2stat == 1 );green ( DS1N2stat == 2 );red ( DS1N2stat == 3 );pink ( DS1N2stat == 4 );orange ( DS1N2stat == 5);black ( DS1N2stat == 6 );black ( DS1N2stat == 7 );blue ( DS1N2stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS1pumps 6 4 6		                                                                            # Уровень приямка
+#Compare: DS1pumps = red ( DS1pumps == 3 );orange ( DS1pumps == 1 );gray ( DS1pumps == 0 );green ( DS1pumps == 2 )
+# # # # #Дренажный приямок 2  section_7_block_1
+#Rule: DS2u4 6 5 0		                                                                            # Уровень 4
+#Compare: DS2u4 = red ( DS2u4 == 1 )					                                                # уровень 4
+#Rule: DS2u3 6 5 1		                                                                            # Уровень 3
+#Compare: DS2u3 = orange ( DS2u3 == 1 );red ( DS2u4 == 1 )				                            # уровень 3
+#Rule: DS2u2 6 5 2		                                                                            # Уровень 2
+#Compare: DS2u2 = blue ( DS2u2 == 1 );orange ( DS2u3 == 1 );red ( DS2u4 == 1 )                       # Уровень 2
+#Rule: DS2u1 6 5 3		                                                                            # Уровень 1
+#Compare: DS2u1 = gray ( DS2u1 == 1 );blue ( DS2u2 == 1 );orange ( DS2u3 == 1 );red ( DS2u4 == 1 )   # Уровень 1
+#Rule: DS2N1stat 6 5 4		                                                                        # Дренажный насос 1
+#Compare: DS2N1stat = gray ( DS2N1stat == 0 );black ( DS2N1stat == 1 );green ( DS2N1stat == 2 );red ( DS2N1stat == 3 );pink ( DS2N1stat == 4 );orange ( DS2N1stat == 5);black ( DS2N1stat == 6 );black ( DS2N1stat == 7 );blue ( DS2N1stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS2N2stat 6 5 5		                                                                        # Дренажный насос 1
+#Compare: DS2N2stat = gray ( DS2N2stat == 0 );black ( DS2N2stat == 1 );green ( DS2N2stat == 2 );red ( DS2N2stat == 3 );pink ( DS2N2stat == 4 );orange ( DS2N2stat == 5);black ( DS2N2stat == 6 );black ( DS2N2stat == 7 );blue ( DS2N2stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS2pumps 6 5 6		                                                                            # Уровень приямка
+#Compare: DS2pumps = red ( DS2pumps == 3 );orange ( DS2pumps == 1 );gray ( DS2pumps == 0 );green ( DS2pumps == 2 )
+# # # # # Дренажный приямок 3  section_7_block_2
+#Rule: DS3u4 6 6 0		                                                                            # Уровень 4
+#Compare: DS3u4 = red ( DS3u4 == 1 )					                                                # уровень 4
+#Rule: DS3u3 6 6 1		                                                                            # Уровень 3
+#Compare: DS3u3 = orange ( DS3u3 == 1 );red ( DS3u3 == 1 )				                            # уровень 3
+#Rule: DS3u2 6 6 2		                                                                            # Уровень 2
+#Compare: DS3u2 = blue ( DS3u2 == 1 );DS3u2 ( DS3u2 == 1 );red ( DS3u2 == 1 )                       # Уровень 2
+#Rule: DS3u1 6 6 3		                                                                            # Уровень 1
+#Compare: DS3u1 = gray ( DS3u1 == 1 );blue ( DS3u1 == 1 );orange ( DS3u1 == 1 );red ( DS3u1 == 1 )   # Уровень 1
+#Rule: DS3N1stat 6 6 4		                                                                        # Дренажный насос 1
+#Compare: DS3N1stat = gray ( DS3N1stat == 0 );black ( DS3N1stat == 1 );green ( DS3N1stat == 2 );red ( DS3N1stat == 3 );pink ( DS3N1stat == 4 );orange ( DS3N1stat == 5);black ( DS3N1stat == 6 );black ( DS3N1stat == 7 );blue ( DS3N1stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS3N2stat 6 6 5		                                                                        # Дренажный насос 1
+#Compare: DS3N2stat = gray ( DS3N2stat == 0 );black ( DS3N2stat == 1 );green ( DS3N2stat == 2 );red ( DS3N2stat == 3 );pink ( DS3N2stat == 4 );orange ( DS3N2stat == 5);black ( DS3N2stat == 6 );black ( DS3N2stat == 7 );blue ( DS3N2stat == 8 )    # статус насоса	                        # стоп/работа
+#Rule: DS3pumps 6 6 6		                                                                            # Уровень приямка
+#Compare: DS3pumps = red ( DS3pumps == 3 );orange ( DS3pumps == 1 );gray ( DS3pumps == 0 );green ( DS3pumps == 2 )
+
+
+
+Plugin: Chart_6 Chart rows=tAHU[t°С_Температура_в_ИТП],hAHU[%_Влажность_в_ИТП];interval=1440;step=5;height=174px;colors=green,red
+Plugin: Chart_7 Chart rows=pOS1p[бар_Подача],pOS1o[бар_Обратка];interval=1440;step=5;height=268px;colors=red,blue
+Plugin: Chart_8 Chart rows=pOS2p[бар_Подача],pOS2o[бар_Обратка];interval=1440;step=5;height=268px;colors=red,blue
+Plugin: Chart_9 Chart rows=pOS3p[бар_Подача],pOS3o[бар_Обратка];interval=1440;step=5;height=268px;colors=red,blue
+Plugin: Chart_10 Chart rows=pGWS1HWp[бар_Подача_ХВС1],pGWS1p[бар_Подача],pGWS1o[бар_Обратка];interval=1440;step=5;height=268px;colors=green,red,blue
+Plugin: Chart_11 Chart rows=pGWS2HWp[бар_Подача_ХВС2],pGWS2p[бар_Подача],pGWS2o[бар_Обратка];interval=1440;step=5;height=268px;colors=green,red,blue
+
+
+# ################################### Конец файла конфигурации ###################
+
+
+
+
